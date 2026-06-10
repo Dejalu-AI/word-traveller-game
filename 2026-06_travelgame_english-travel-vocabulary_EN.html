@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Traveller – English travel vocabulary</title>
+<style>
+  :root{
+    --navy:#14305C;
+    --navy-soft:#2A4A80;
+    --red:#D6453D;
+    --sky:#E9F1F7;
+    --paper:#FFFFFF;
+    --ink:#1E2733;
+    --muted:#5C6B7A;
+    --green:#2E7D4F;
+    --green-soft:#E3F2E8;
+    --red-soft:#FBE9E7;
+    --gold:#B07F2A;
+    --line:#D8E2EB;
+    --radius:14px;
+    --mono:"Courier New", Courier, monospace;
+    --sans:-apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:var(--sans);
+    background:var(--sky);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:24px 16px 48px;
+  }
+  .app{width:100%; max-width:640px;}
+
+  /* Airmail border: the signature element */
+  .airmail{
+    background:var(--paper);
+    border-radius:var(--radius);
+    border:6px solid transparent;
+    background-image:
+      linear-gradient(var(--paper), var(--paper)),
+      repeating-linear-gradient(45deg,
+        var(--red) 0 14px, var(--paper) 14px 28px, var(--navy) 28px 42px, var(--paper) 42px 56px);
+    background-origin:border-box;
+    background-clip:padding-box, border-box;
+    box-shadow:0 8px 28px rgba(20,48,92,0.12);
+    padding:28px 28px 32px;
+  }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--red);
+    margin-bottom:10px;
+  }
+  h1{font-size:30px; color:var(--navy); line-height:1.15; margin-bottom:6px;}
+  h2{font-size:21px; color:var(--navy); margin-bottom:6px;}
+  .sub{color:var(--muted); font-size:15px; line-height:1.55;}
+
+  /* Route bar */
+  .route{
+    display:flex; align-items:center; justify-content:space-between;
+    margin:0 4px 18px;
+  }
+  .route .leg{display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; position:relative;}
+  .route .leg::before{
+    content:""; position:absolute; top:9px; left:-50%; width:100%; height:2px;
+    background:var(--line); z-index:0;
+  }
+  .route .leg:first-child::before{display:none;}
+  .route .leg.done::before{background:var(--navy);}
+  .route .dot{
+    width:20px; height:20px; border-radius:50%;
+    background:var(--paper); border:2px solid var(--line);
+    z-index:1; display:flex; align-items:center; justify-content:center;
+    font-size:10px; color:var(--paper);
+  }
+  .route .leg.done .dot{background:var(--navy); border-color:var(--navy);}
+  .route .leg.here .dot{background:var(--red); border-color:var(--red); box-shadow:0 0 0 4px rgba(214,69,61,0.18);}
+  .route .code{font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:0.08em;}
+  .route .leg.here .code{color:var(--red); font-weight:bold;}
+
+  /* Status bar */
+  .status{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono); font-size:13px; color:var(--navy);
+    border-bottom:1px dashed var(--line);
+    padding-bottom:12px; margin-bottom:18px;
+  }
+  .status .pill{
+    background:var(--sky); border-radius:20px; padding:4px 12px;
+  }
+
+  /* Boarding pass */
+  .bpass{
+    border:1.5px solid var(--navy);
+    border-radius:10px;
+    overflow:hidden;
+    margin:18px 0 22px;
+  }
+  .bpass .top{
+    background:var(--navy); color:var(--paper);
+    font-family:var(--mono); font-size:12px; letter-spacing:0.18em;
+    padding:8px 14px; text-transform:uppercase;
+    display:flex; justify-content:space-between;
+  }
+  .bpass .body{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 20px; gap:12px;
+  }
+  .bpass .airport{text-align:center;}
+  .bpass .airport .big{font-family:var(--mono); font-size:34px; font-weight:bold; color:var(--navy);}
+  .bpass .airport .small{font-size:12px; color:var(--muted);}
+  .bpass .plane{color:var(--red); font-size:22px; flex:1; text-align:center; letter-spacing:2px;}
+
+  .vraagkop{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:12px;
+  }
+  .scene{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.16em;
+    text-transform:uppercase; color:var(--navy-soft);
+  }
+  .teller{font-family:var(--mono); font-size:12px; color:var(--muted);}
+
+  .zin{
+    font-size:21px; line-height:1.5; color:var(--ink);
+    background:var(--sky); border-left:4px solid var(--navy);
+    padding:16px 18px; border-radius:0 10px 10px 0;
+    margin-bottom:18px;
+  }
+  .gap{
+    display:inline-block; min-width:90px; border-bottom:2px solid var(--red);
+    text-align:center; font-family:var(--mono); color:var(--red); font-weight:bold;
+  }
+  .gap.ok{border-color:var(--green); color:var(--green);}
+
+  .opties{display:flex; flex-direction:column; gap:10px;}
+  button{
+    font-family:var(--sans); font-size:16px; cursor:pointer;
+    border-radius:10px; border:1.5px solid var(--line);
+    background:var(--paper); padding:13px 16px; text-align:left;
+    transition:border-color .15s, background .15s, transform .1s;
+  }
+  button:hover{border-color:var(--navy);}
+  button:focus-visible{outline:3px solid var(--navy-soft); outline-offset:2px;}
+  button:disabled{opacity:0.45; cursor:default;}
+  button.goed{background:var(--green-soft); border-color:var(--green); color:var(--green); font-weight:600;}
+  button.fout{background:var(--red-soft); border-color:var(--red); color:var(--red);}
+
+  .knop{
+    background:var(--navy); color:var(--paper); border:none;
+    text-align:center; font-weight:600; letter-spacing:0.02em;
+    padding:14px 22px;
+  }
+  .knop:hover{background:var(--navy-soft); border:none;}
+  .knop.rood{background:var(--red);}
+  .knop.licht{background:var(--sky); color:var(--navy);}
+  .knop.licht:hover{background:#DCE9F3;}
+
+  .invul{display:flex; gap:10px;}
+  .invul input{
+    flex:1; font-family:var(--mono); font-size:18px;
+    border:1.5px solid var(--line); border-radius:10px; padding:12px 14px;
+    color:var(--ink);
+  }
+  .invul input:focus-visible{outline:3px solid var(--navy-soft); outline-offset:2px;}
+
+  .feedback{
+    margin-top:16px; border-radius:10px; padding:14px 16px;
+    font-size:15px; line-height:1.55; display:none;
+  }
+  .feedback.toon{display:block; animation:pop .25s ease;}
+  .feedback.hint{background:#FFF6E5; border:1.5px solid var(--gold); color:#6B4E12;}
+  .feedback.juist{background:var(--green-soft); border:1.5px solid var(--green); color:#1F5638;}
+  .feedback.uitleg{background:var(--red-soft); border:1.5px solid var(--red); color:#7A2722;}
+  .feedback .kop{font-family:var(--mono); font-size:12px; letter-spacing:0.18em; text-transform:uppercase; display:block; margin-bottom:6px;}
+  .feedback em{font-style:italic;}
+
+  /* Passport stamp */
+  .stempelvlak{text-align:center; padding:30px 0 10px;}
+  .stempel{
+    display:inline-block; transform:rotate(-8deg);
+    border:3px solid var(--gold); color:var(--gold);
+    border-radius:10px; padding:14px 22px;
+    font-family:var(--mono); text-transform:uppercase; letter-spacing:0.14em;
+    animation:stamp .4s ease;
+  }
+  .stempel .stad{font-size:20px; font-weight:bold;}
+  .stempel .datum{font-size:12px; margin-top:4px;}
+
+  .paspoort{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0;}
+  .paspoort .mini{
+    border:2px solid var(--gold); color:var(--gold); border-radius:6px;
+    font-family:var(--mono); font-size:11px; padding:4px 8px;
+    text-transform:uppercase; letter-spacing:0.1em; transform:rotate(-4deg);
+  }
+
+  .niveaus{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:20px 0;}
+  .niveaus button{display:block; padding:18px 16px;}
+  .niveaus .titel{font-weight:700; color:var(--navy); font-size:17px; display:block; margin-bottom:4px;}
+  .niveaus .uitlegklein{font-size:13.5px; color:var(--muted); line-height:1.45;}
+
+  .woordkaarten{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0;}
+  .kaart{
+    border:1.5px solid var(--line); border-radius:10px; padding:12px 14px;
+  }
+  .kaart .en{font-family:var(--mono); font-weight:bold; color:var(--navy); font-size:15px;}
+  .kaart .nl{font-size:13.5px; color:var(--muted); margin-top:2px;}
+
+  .score-groot{
+    font-family:var(--mono); font-size:42px; color:var(--navy);
+    text-align:center; margin:10px 0 2px; font-weight:bold;
+  }
+  .score-label{text-align:center; color:var(--muted); font-size:14px; margin-bottom:14px;}
+
+  .verborgen{display:none;}
+  .timeropt{
+    display:flex; align-items:center; gap:8px;
+    font-size:14px; color:var(--navy); margin:0 0 14px;
+    cursor:pointer;
+  }
+  .timeropt input{width:17px; height:17px; accent-color:var(--navy); cursor:pointer;}
+  .tijdbadge{
+    font-family:var(--mono); font-weight:bold; color:var(--navy);
+    background:var(--sky); border-radius:20px; padding:2px 10px; margin-left:8px;
+  }
+  .tijdbadge.bijna{color:var(--red); background:var(--red-soft);}
+  @keyframes pop{from{transform:scale(.97); opacity:0;} to{transform:scale(1); opacity:1;}}
+  @keyframes stamp{from{transform:rotate(-8deg) scale(1.6); opacity:0;} to{transform:rotate(-8deg) scale(1); opacity:1;}}
+  @keyframes schud{0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);}}
+  .schud{animation:schud .3s ease;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  @media (max-width:480px){
+    .airmail{padding:20px 16px 24px;}
+    .niveaus, .woordkaarten{grid-template-columns:1fr;}
+    h1{font-size:25px;}
+    .zin{font-size:18px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="route" id="route" aria-hidden="true"></div>
+  <div class="airmail" id="kaart"></div>
+</div>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------
+   DATA – five stops, four questions each
+   Each question: gap sentence, options, answer, hint, explanation
+   fill:true = typing question at Globetrotter level
+------------------------------------------------------------------- */
+const STOPS = [
+  {
+    stad:"London", code:"LHR", van:"BRU", scene:"At the airport",
+    intro:"You fly from Brussels to London. At the airport you need English at the check-in desk and at passport control.",
+    vragen:[
+      { zin:"Show me your ___, please.",
+        context:"At passport control",
+        antwoord:"passport", opties:["passport","wallet","ticket"],
+        accepteer:["passport"],
+        hint:"It's the official travel document with your photo in it.",
+        uitleg:"A <b>passport</b> is the document you need to cross a border. You show it at passport control. <em>You need a passport to travel to another country.</em>" },
+      { zin:"Where can I ___ for my flight?",
+        context:"At the desk", fill:true,
+        antwoord:"check in", opties:["check in","check out","take off"],
+        accepteer:["check in","check-in","checkin"],
+        hint:"You do this at the desk before your flight: you show your ticket and drop off your bags. Two words, starting with c.",
+        uitleg:"<b>To check in</b> means to register at the airport or at a hotel when you arrive. The opposite at a hotel is <b>to check out</b>: you pay and leave. <em>We checked in two hours before the flight.</em>" },
+      { zin:"My ___ is too heavy. It weighs 25 kilos!",
+        context:"At the scales",
+        antwoord:"luggage", opties:["luggage","boarding pass","gate"],
+        accepteer:["luggage","suitcase"],
+        hint:"All the bags and cases you take on a trip.",
+        uitleg:"<b>Luggage</b> means all your bags and cases together. One single case is a <b>suitcase</b>. <em>You can take 23 kilos of luggage on this flight.</em>" },
+      { zin:"The ___ of our flight is at 9.40, so we have to hurry.",
+        context:"On the departures board", fill:true,
+        antwoord:"departure", opties:["departure","arrival","delay"],
+        accepteer:["departure"],
+        hint:"The moment your plane leaves. The opposite of arrival. Starts with d.",
+        uitleg:"<b>Departure</b> is the moment a plane, train or bus leaves. The opposite is <b>arrival</b>, the moment it gets there. <em>Departures are on the big screen at the airport.</em>" }
+    ]
+  },
+  {
+    stad:"New York", code:"JFK", van:"LHR", scene:"At the hotel",
+    intro:"Welcome to New York! You check in at your hotel and ask questions at the desk.",
+    vragen:[
+      { zin:"I'd like to ___ a room for two nights, please.",
+        context:"On the phone", fill:true,
+        antwoord:"book", opties:["book","buy","bring"],
+        accepteer:["book","reserve"],
+        hint:"You arrange the room before you arrive, so it's ready for you. Starts with b.",
+        uitleg:"<b>To book</b> means to reserve something before you go: a room, a table, a ticket. <em>We booked a hotel room near Central Park.</em>" },
+      { zin:"You can pick up your key at the ___.",
+        context:"In the lobby",
+        antwoord:"reception", opties:["reception","kitchen","lift"],
+        accepteer:["reception"],
+        hint:"The desk in the lobby where you arrive and get your key.",
+        uitleg:"The <b>reception</b> is the desk where guests arrive. The person who works there is the <b>receptionist</b>. <em>Please leave your key at the reception.</em>" },
+      { zin:"Is breakfast ___ in the price?",
+        context:"A question for the receptionist",
+        antwoord:"included", opties:["included","expensive","open"],
+        accepteer:["included"],
+        hint:"It means: is it already part of the price, so you don't pay extra?",
+        uitleg:"<b>Included</b> means it is already part of the price. <em>Breakfast is included, but drinks are extra.</em>" },
+      { zin:"Our room is on the third ___. Let's take the lift!",
+        context:"Carrying your suitcases", fill:true,
+        antwoord:"floor", opties:["floor","stairs","door"],
+        accepteer:["floor"],
+        hint:"A level of a building: ground level, first level, second level. Starts with f.",
+        uitleg:"A <b>floor</b> is a level of a building. <em>The swimming pool is on the top floor.</em>" }
+    ]
+  },
+  {
+    stad:"Sydney", code:"SYD", van:"JFK", scene:"At the restaurant",
+    intro:"In Sydney you go out for dinner. Ordering and paying: all in English.",
+    vragen:[
+      { zin:"Good evening! Can I see the ___, please?",
+        context:"Just seated at your table",
+        antwoord:"menu", opties:["menu","bill","kitchen"],
+        accepteer:["menu"],
+        hint:"The card or list with all the dishes you can choose from.",
+        uitleg:"The <b>menu</b> is the list of dishes and drinks in a restaurant. <em>The menu has fish, pasta and burgers.</em>" },
+      { zin:"\"Are you ready to ___?\" – \"Yes, I'd like the fish, please.\"",
+        context:"The waiter comes to your table", fill:true,
+        antwoord:"order", opties:["order","pay","cook"],
+        accepteer:["order"],
+        hint:"You tell the waiter what you want to eat or drink. Starts with o.",
+        uitleg:"<b>To order</b> means to tell the waiter what you would like. <em>I ordered a pizza and a lemonade.</em>" },
+      { zin:"The ___ brings our food to the table.",
+        context:"Who does what in a restaurant?",
+        antwoord:"waiter", opties:["waiter","driver","tourist"],
+        accepteer:["waiter","waitress"],
+        hint:"The person who serves you in a restaurant.",
+        uitleg:"A <b>waiter</b> is the man who serves you; a <b>waitress</b> is the woman. <em>The waiter was very friendly.</em>" },
+      { zin:"Can we have the ___, please? We'd like to pay.",
+        context:"After dessert", fill:true,
+        antwoord:"bill", opties:["bill","menu","table"],
+        accepteer:["bill","check"],
+        hint:"The piece of paper that shows how much you have to pay. Starts with b.",
+        uitleg:"The <b>bill</b> is what you pay at the end (British English). In American English people say <b>check</b>. <em>Can we have the bill, please?</em>" }
+    ]
+  },
+  {
+    stad:"Cape Town", code:"CPT", van:"SYD", scene:"At the station",
+    intro:"In Cape Town you travel on by train. Tickets, platforms and delays: all in English.",
+    vragen:[
+      { zin:"A ___ ticket, please. I'm coming back tonight.",
+        context:"At the ticket office",
+        antwoord:"return", opties:["return","single","empty"],
+        accepteer:["return"],
+        hint:"A ticket that takes you there and back again.",
+        uitleg:"A <b>return ticket</b> takes you there and back. A ticket for one way only is a <b>single ticket</b>. <em>A return ticket is cheaper than two single tickets.</em>" },
+      { zin:"The train to the city leaves from ___ 4.",
+        context:"At the station", fill:true,
+        antwoord:"platform", opties:["platform","floor","road"],
+        accepteer:["platform"],
+        hint:"The place next to the rails where you get on the train. Starts with p.",
+        uitleg:"The <b>platform</b> is where you wait for and board the train. <em>The train leaves from platform 4 in five minutes.</em>" },
+      { zin:"Oh no, the bus is ___. It's 20 minutes late!",
+        context:"At the bus stop",
+        antwoord:"delayed", opties:["delayed","early","fast"],
+        accepteer:["delayed"],
+        hint:"It means the bus is late, it doesn't come on time.",
+        uitleg:"<b>Delayed</b> means late, not on time. The noun is <b>delay</b>. <em>Our flight was delayed because of the storm.</em>" },
+      { zin:"Let's check the ___ to see when the next train leaves.",
+        context:"Making plans", fill:true,
+        antwoord:"timetable", opties:["timetable","ticket","suitcase"],
+        accepteer:["timetable"],
+        hint:"The table or screen with all the departure times. Starts with t.",
+        uitleg:"A <b>timetable</b> shows the times when trains or buses leave. <em>According to the timetable, the next train is at 10.15.</em>" }
+    ]
+  },
+  {
+    stad:"Tokyo", code:"HND", van:"CPT", scene:"Exploring the city",
+    intro:"Last stop: Tokyo! You explore the city, buy souvenirs and find your way with a map.",
+    vragen:[
+      { zin:"I'm lost. Can I look at your ___ of the city?",
+        context:"Lost in the streets",
+        antwoord:"map", opties:["map","menu","bag"],
+        accepteer:["map"],
+        hint:"A drawing or plan of a city or country, on paper or on your phone.",
+        uitleg:"A <b>map</b> is a plan of a city, country or area that helps you find your way. <em>We used a map to find the temple.</em>" },
+      { zin:"I bought a small ___ for my sister: a keyring of the temple.",
+        context:"In the gift shop", fill:true,
+        antwoord:"souvenir", opties:["souvenir","suitcase","postcard"],
+        accepteer:["souvenir"],
+        hint:"A small object you buy to remember your trip. Starts with s.",
+        uitleg:"A <b>souvenir</b> is something you buy to remember a place or a trip. <em>Tourists buy souvenirs to remember their trip.</em>" },
+      { zin:"We're going ___ today: the tower, the palace and the old town.",
+        context:"Today's programme",
+        antwoord:"sightseeing", opties:["sightseeing","shopping","sleeping"],
+        accepteer:["sightseeing"],
+        hint:"Visiting the famous places of a city, like towers, palaces and museums.",
+        uitleg:"<b>To go sightseeing</b> means to visit the famous places of a city. One famous place is <b>a sight</b>. <em>We went sightseeing in the old town.</em>" },
+      { zin:"The streets are very ___. There are people everywhere!",
+        context:"In the city centre", fill:true,
+        antwoord:"crowded", opties:["crowded","empty","quiet"],
+        accepteer:["crowded"],
+        hint:"Full of people, very busy. It comes from the word for a big group of people. Starts with c.",
+        uitleg:"<b>Crowded</b> means full of people. It comes from <b>crowd</b>, a big group of people. <em>The metro is crowded in the morning.</em>" }
+    ]
+  }
+];
+
+const PUNT_DIRECT = 10;
+const PUNT_NA_HINT = 5;
+const PUNT_HERHAAL = 5;
+const TIJD_PER_VRAAG = 30;
+
+/* ------------------------------------------------------------------ */
+let niveau = null;          // "ontdekker" (Explorer) or "wereldreiziger" (Globetrotter)
+let stopIdx = 0;
+let vraagIdx = 0;
+let score = 0;
+let pogingen = 0;
+let hintGebruikt = false;
+let fouten = [];            // missed questions, used in the review round
+let herhaalModus = false;
+let herhaalLijst = [];
+let timerAan = false;
+let timerRest = 0;
+let timerId = null;
+
+const kaart = document.getElementById("kaart");
+const routeEl = document.getElementById("route");
+
+function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+
+function tekenRoute(){
+  const codes = ["BRU", ...STOPS.map(s=>s.code)];
+  routeEl.innerHTML = codes.map((c,i)=>{
+    let klasse = "";
+    const bereikt = herhaalModus ? codes.length : stopIdx + 1;
+    if(i < bereikt) klasse = "done";
+    if(i === bereikt && !herhaalModus) klasse = "here";
+    return `<div class="leg ${klasse}"><div class="dot"></div><div class="code">${c}</div></div>`;
+  }).join("");
+}
+
+function statusBalk(){
+  return `<div class="status">
+    <span class="pill">Score: <b id="scoreVeld">${score}</b></span>
+    <span>${niveau === "wereldreiziger" ? "Globetrotter" : "Explorer"}</span>
+  </div>`;
+}
+
+/* ---------------- Start screen ---------------- */
+function toonStart(){
+  tekenRoute();
+  kaart.innerHTML = `
+    <div class="eyebrow">Word Traveller · Travel English</div>
+    <h1>Travel the world with your English</h1>
+    <p class="sub">You start in Brussels and travel to five cities around the world. At every stop you face a real travel situation where you need the right English word. Get it right and you travel on, earning a stamp in your passport at every city.</p>
+    <div class="bpass">
+      <div class="top"><span>Boarding pass</span><span>Flight EN-2026</span></div>
+      <div class="body">
+        <div class="airport"><div class="big">BRU</div><div class="small">Brussels</div></div>
+        <div class="plane">&#9992;&#65038; – – – – &#9658;</div>
+        <div class="airport"><div class="big">HND</div><div class="small">Tokyo</div></div>
+      </div>
+    </div>
+    <h2>Choose your travel level</h2>
+    <div class="niveaus">
+      <button onclick="startSpel('ontdekker')">
+        <span class="titel">Explorer</span>
+        <span class="uitlegklein">All questions are multiple choice. You can always ask for a hint. Perfect for learning to recognise the words.</span>
+      </button>
+      <button onclick="startSpel('wereldreiziger')">
+        <span class="titel">Globetrotter</span>
+        <span class="uitlegklein">You type half of the answers yourself. Harder, but you earn the same stamps with more pride.</span>
+      </button>
+    </div>
+    <label class="timeropt"><input type="checkbox" id="timerKeuze"> Play against the clock: 30 seconds per question</label>
+    <p class="sub" style="font-size:13.5px;">Points: correct on your first try = 10, correct after a hint or second try = 5. At the end you can review your mistakes for bonus points.</p>`;
+}
+
+function startSpel(n){
+  niveau = n; stopIdx = 0; vraagIdx = 0; score = 0; fouten = []; herhaalModus = false;
+  const cb = document.getElementById("timerKeuze");
+  if(cb) timerAan = cb.checked;
+  toonStopIntro();
+}
+
+/* ---------------- Stop intro with boarding pass ---------------- */
+function toonStopIntro(){
+  tekenRoute();
+  const s = STOPS[stopIdx];
+  kaart.innerHTML = statusBalk() + `
+    <div class="eyebrow">Stop ${stopIdx+1} of ${STOPS.length}</div>
+    <h2>${esc(s.stad)} · ${esc(s.scene)}</h2>
+    <p class="sub">${esc(s.intro)}</p>
+    <div class="bpass">
+      <div class="top"><span>Boarding pass</span><span>Stop ${stopIdx+1}/5</span></div>
+      <div class="body">
+        <div class="airport"><div class="big">${s.van}</div></div>
+        <div class="plane">&#9992;&#65038; – – – – &#9658;</div>
+        <div class="airport"><div class="big">${s.code}</div><div class="small">${esc(s.stad)}</div></div>
+      </div>
+    </div>
+    ${paspoortHtml()}
+    <div class="acties"><button class="knop" onclick="toonVraag()">Board the plane</button></div>`;
+}
+
+function paspoortHtml(){
+  if(stopIdx === 0 && !herhaalModus) return "";
+  const stempels = STOPS.slice(0, stopIdx).map(s=>`<span class="mini">${esc(s.stad)}</span>`).join("");
+  return stempels ? `<div class="sub" style="margin-top:14px;">Your passport so far:</div><div class="paspoort">${stempels}</div>` : "";
+}
+
+/* ---------------- Show question ---------------- */
+function huidigeVraag(){
+  return herhaalModus ? herhaalLijst[vraagIdx] : STOPS[stopIdx].vragen[vraagIdx];
+}
+
+function toonVraag(){
+  tekenRoute();
+  pogingen = 0; hintGebruikt = false;
+  const v = huidigeVraag();
+  const totaal = herhaalModus ? herhaalLijst.length : STOPS[stopIdx].vragen.length;
+  const kop = herhaalModus
+    ? `<span class="scene">Review round</span>`
+    : `<span class="scene">${esc(STOPS[stopIdx].scene)}</span>`;
+
+  const invulmodus = niveau === "wereldreiziger" && v.fill && !herhaalModus;
+
+  let antwoordHtml;
+  if(invulmodus){
+    antwoordHtml = `
+      <div class="invul">
+        <input id="invulVeld" type="text" autocomplete="off" autocapitalize="off"
+               placeholder="Type the English word" aria-label="Type the English word"
+               onkeydown="if(event.key==='Enter') controleerInvul()">
+        <button class="knop" onclick="controleerInvul()" style="flex:0 0 auto;">Answer</button>
+      </div>`;
+  } else {
+    const opties = [...v.opties].sort(()=>Math.random()-0.5);
+    antwoordHtml = `<div class="opties">` +
+      opties.map(o=>`<button onclick="controleerKeuze(this, '${esc(o).replace(/'/g,"\\'")}')">${esc(o)}</button>`).join("") +
+      `</div>`;
+  }
+
+  kaart.innerHTML = statusBalk() + `
+    <div class="vraagkop">${kop}<span class="teller">Question ${vraagIdx+1} / ${totaal}${timerAan ? '<span class="tijdbadge" id="tijd">' + TIJD_PER_VRAAG + ' s</span>' : ''}</span></div>
+    <p class="sub" style="margin-bottom:8px;">${esc(v.context)}</p>
+    <div class="zin" id="zinVlak">${v.zin.replace("___", '<span class="gap" id="gat">. . .</span>')}</div>
+    ${antwoordHtml}
+    <div class="acties" id="hintRij">
+      <button class="knop licht" id="hintKnop" onclick="toonHint()">Ask for a hint (a correct answer is then worth 5 points)</button>
+    </div>
+    <div class="feedback hint" id="fbHint"></div>
+    <div class="feedback juist" id="fbJuist"></div>
+    <div class="feedback uitleg" id="fbUitleg"></div>
+    <div class="acties verborgen" id="verderRij">
+      <button class="knop" id="verderKnop" onclick="volgende()">Travel on</button>
+    </div>`;
+  if(invulmodus){ document.getElementById("invulVeld").focus(); }
+  if(timerAan){ startTimer(); }
+}
+
+/* ---------------- Timer ---------------- */
+function startTimer(){
+  stopTimer();
+  timerRest = TIJD_PER_VRAAG;
+  updateTijd();
+  timerId = setInterval(()=>{
+    timerRest--;
+    updateTijd();
+    if(timerRest <= 0){ stopTimer(); foutAntwoord(true); }
+  }, 1000);
+}
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
+function updateTijd(){
+  const el = document.getElementById("tijd");
+  if(!el) return;
+  el.textContent = timerRest + " s";
+  el.classList.toggle("bijna", timerRest <= 5);
+}
+
+function toonHint(){
+  const v = huidigeVraag();
+  hintGebruikt = true;
+  const fb = document.getElementById("fbHint");
+  fb.innerHTML = `<span class="kop">Hint</span>${v.hint}`;
+  fb.classList.add("toon");
+  document.getElementById("hintKnop").disabled = true;
+}
+
+/* ---------------- Check answers ---------------- */
+function normaliseer(s){ return s.toLowerCase().trim().replace(/\s+/g," "); }
+
+function controleerKeuze(knop, keuze){
+  const v = huidigeVraag();
+  if(normaliseer(keuze) === normaliseer(v.antwoord)){
+    knop.classList.add("goed");
+    goedAntwoord();
+  } else {
+    knop.classList.add("fout");
+    knop.disabled = true;
+    foutAntwoord();
+  }
+}
+
+function controleerInvul(){
+  const veld = document.getElementById("invulVeld");
+  const v = huidigeVraag();
+  const invoer = normaliseer(veld.value);
+  if(!invoer) return;
+  if(v.accepteer.map(normaliseer).includes(invoer)){
+    veld.disabled = true;
+    goedAntwoord();
+  } else {
+    veld.classList.add("schud");
+    setTimeout(()=>veld.classList.remove("schud"), 350);
+    foutAntwoord();
+  }
+}
+
+function goedAntwoord(){
+  stopTimer();
+  const v = huidigeVraag();
+  const gat = document.getElementById("gat");
+  gat.textContent = v.antwoord;
+  gat.classList.add("ok");
+
+  let punten;
+  if(herhaalModus){ punten = PUNT_HERHAAL; }
+  else if(pogingen === 0 && !hintGebruikt){ punten = PUNT_DIRECT; }
+  else { punten = PUNT_NA_HINT; }
+  score += punten;
+
+  const fb = document.getElementById("fbJuist");
+  fb.innerHTML = `<span class="kop">Correct! +${punten} points</span>${v.uitleg}`;
+  fb.classList.add("toon");
+  rondeAf();
+}
+
+function foutAntwoord(viaTijd){
+  pogingen++;
+  const v = huidigeVraag();
+  if(pogingen === 1){
+    const fb = document.getElementById("fbHint");
+    const kop = viaTijd ? "Time's up – here's some help" : "Not quite – here's some help";
+    fb.innerHTML = `<span class="kop">${kop}</span>${v.hint}<br><br>Try again. A correct answer is now worth 5 points.`;
+    fb.classList.add("toon");
+    hintGebruikt = true;
+    const hk = document.getElementById("hintKnop");
+    if(hk) hk.disabled = true;
+    if(timerAan){ startTimer(); }
+  } else {
+    stopTimer();
+    const gat = document.getElementById("gat");
+    gat.textContent = v.antwoord;
+    const fb = document.getElementById("fbUitleg");
+    fb.innerHTML = `<span class="kop">The right word was: ${esc(v.antwoord)}</span>${v.uitleg}<br><br>No points this time, but this word will come back in your review round. That way you'll remember it for sure.`;
+    fb.classList.add("toon");
+    if(!herhaalModus && !fouten.includes(v)) fouten.push(v);
+    document.querySelectorAll(".opties button").forEach(b=>b.disabled = true);
+    const veld = document.getElementById("invulVeld");
+    if(veld) veld.disabled = true;
+    rondeAf();
+  }
+}
+
+function rondeAf(){
+  stopTimer();
+  document.getElementById("hintRij").classList.add("verborgen");
+  document.getElementById("verderRij").classList.remove("verborgen");
+  document.getElementById("verderKnop").focus();
+}
+
+/* ---------------- Moving on ---------------- */
+function volgende(){
+  vraagIdx++;
+  if(herhaalModus){
+    if(vraagIdx < herhaalLijst.length){ toonVraag(); }
+    else { toonEinde(true); }
+    return;
+  }
+  if(vraagIdx < STOPS[stopIdx].vragen.length){
+    toonVraag();
+  } else {
+    toonStempel();
+  }
+}
+
+function toonStempel(){
+  tekenRoute();
+  const s = STOPS[stopIdx];
+  const vandaag = new Date().toLocaleDateString("en-GB");
+  kaart.innerHTML = statusBalk() + `
+    <div class="stempelvlak">
+      <div class="stempel">
+        <div class="stad">${esc(s.stad)} &#10004;</div>
+        <div class="datum">${s.code} · ${vandaag}</div>
+      </div>
+      <h2 style="margin-top:22px;">Stop completed!</h2>
+      <p class="sub">You've earned a stamp in your passport.</p>
+    </div>
+    <div class="acties">
+      <button class="knop" onclick="volgendeStop()">${stopIdx < STOPS.length-1 ? "Travel on" : "See your trip report"}</button>
+    </div>`;
+}
+
+function volgendeStop(){
+  stopIdx++;
+  vraagIdx = 0;
+  if(stopIdx < STOPS.length){ toonStopIntro(); }
+  else { toonEinde(false); }
+}
+
+/* ---------------- End screen ---------------- */
+function toonEinde(naHerhaling){
+  herhaalModus = false;
+  stopIdx = STOPS.length;
+  tekenRoute();
+  const max = STOPS.length * 4 * PUNT_DIRECT;
+  const stempels = STOPS.map(s=>`<span class="mini">${esc(s.stad)}</span>`).join("");
+
+  let foutenBlok = "";
+  if(fouten.length && !naHerhaling){
+    foutenBlok = `
+      <h2 style="margin-top:18px;">These words deserve a second chance</h2>
+      <div class="woordkaarten">` +
+      fouten.map(v=>`<div class="kaart"><div class="en">${esc(v.antwoord)}</div><div class="nl">${esc(v.hint)}</div></div>`).join("") +
+      `</div>
+      <div class="acties">
+        <button class="knop rood" onclick="startHerhaling()">Start the review round (+5 points per word)</button>
+      </div>`;
+  } else if(fouten.length && naHerhaling){
+    foutenBlok = `<p class="sub" style="margin-top:14px;">Well done, you practised your tricky words a second time. That kind of repetition is exactly what makes them stick.</p>`;
+  } else {
+    foutenBlok = `<p class="sub" style="margin-top:14px;">Not a single mistake along the way. Impressive, globetrotter!</p>`;
+  }
+
+  kaart.innerHTML = `
+    <div class="eyebrow">Trip report · Word Traveller</div>
+    <h1>Your journey is complete!</h1>
+    <div class="score-groot">${score} / ${max}</div>
+    <div class="score-label">points as ${niveau === "wereldreiziger" ? "a Globetrotter" : "an Explorer"}</div>
+    <div class="sub">Your passport:</div>
+    <div class="paspoort">${stempels}</div>
+    ${foutenBlok}
+    <div class="acties" style="margin-top:20px;">
+      <button class="knop licht" onclick="toonStart()">Play again</button>
+      ${niveau === "ontdekker" ? `<button class="knop" onclick="startSpel('wereldreiziger')">Try the Globetrotter level</button>` : ""}
+    </div>`;
+}
+
+function startHerhaling(){
+  herhaalModus = true;
+  herhaalLijst = [...fouten];
+  vraagIdx = 0;
+  toonVraag();
+}
+
+/* expose for onclick */
+window.startSpel = startSpel;
+window.toonVraag = toonVraag;
+window.toonHint = toonHint;
+window.controleerKeuze = controleerKeuze;
+window.controleerInvul = controleerInvul;
+window.volgende = volgende;
+window.volgendeStop = volgendeStop;
+window.toonStart = toonStart;
+window.startHerhaling = startHerhaling;
+
+toonStart();
+</script>
+</body>
+</html>
